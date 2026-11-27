@@ -129,4 +129,18 @@ public class Clinica {
         return new ArrayList<>(historial);
     }
 
+    // ------------------------------------------------------------------
+    // Formato de importes
+    // ------------------------------------------------------------------
+
+    /** Da formato a un importe en céntimos: 1250 se convierte en "12,50 €". */
+    public static String euros(int centimos) {
+        String signo = "";
+        if (centimos < 0) {
+            signo = "-";
+        }
+        long absoluto = Math.abs((long) centimos);
+        return signo + (absoluto / 100) + "," + String.format("%02d", absoluto % 100) + " €";
+    }
+
 }
