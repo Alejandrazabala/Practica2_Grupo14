@@ -1,3 +1,4 @@
+import java.time.LocalDateTime;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -7,7 +8,6 @@ import java.util.ArrayList;
  * Clínica veterinaria. Guarda los veterinarios (cada uno con su agenda), las
  * mascotas de los clientes y el historial de citas terminadas (atendidas, no
  * presentadas y canceladas).
- *
  * La clínica aplica las normas del enunciado (apartado 2) antes de delegar en
  * la agenda de cada veterinario. La fecha y la hora actuales no se leen del
  * ordenador: se reciben como argumento (ahora), para que las pruebas no
@@ -141,6 +141,43 @@ public class Clinica {
         }
         long absoluto = Math.abs((long) centimos);
         return signo + (absoluto / 100) + "," + String.format("%02d", absoluto % 100) + " €";
+    }
+
+    // ------------------------------------------------------------------
+    // Programar citas
+    // ------------------------------------------------------------------
+
+    /**
+     * Programa una cita: comprueba que el veterinario y la mascota son de la
+     * clínica, comprueba las normas y reserva en la agenda del veterinario.
+     * Si algo falla, la clínica no cambia.
+     *
+     * @param ahora fecha y hora actuales
+     * @throws ClinicaException   si la cita incumple alguna norma o no cabe en la agenda
+     * @throws ArgumentoException si algún argumento es null
+     */
+    public void programar(CitaVeterinaria cita, LocalDateTime ahora)
+            throws ClinicaException, ArgumentoException {
+        if (cita == null || ahora == null) {
+            throw new ArgumentoException("La cita y la fecha y hora actuales no pueden ser nulas");
+        }
+        Veterinario veterinario = cita.getVeterinario();
+        if (buscarVeterinario(veterinario.getCodigo()) != veterinario) {
+            throw new ClinicaException("El veterinario " + veterinario.getCodigo()
+                    + " no pertenece a la clínica");
+        }
+        Mascota mascota = cita.getMascota();
+        if (buscarMascota(mascota.getId()) != mascota) {
+            throw new ClinicaException("La mascota " + mascota.getId()
+                    + " no está dada de alta en la clínica");
+        }
+        cita.comprobarNormas(ahora);
+        try {
+            veterinario.getAgenda().reservar(cita);
+        } catch (ArgumentoException e) {
+            // La agenda rechaza citas que se solapan o clientes repetidos
+            throw new ClinicaException(e.getMessage());
+        }
     }
 
 }
