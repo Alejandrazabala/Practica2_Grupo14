@@ -265,4 +265,38 @@ public class Clinica {
         return cita;
     }
 
+    // ------------------------------------------------------------------
+    // Primer hueco
+    // ------------------------------------------------------------------
+
+    /**
+     * Veterinario que puede atender la especialidad y tiene el hueco más
+     * temprano ese día para la duración indicada. Si hay empate, el que se dio
+     * de alta primero. Devuelve null si ninguno tiene hueco o es domingo.
+     */
+    public Veterinario veterinarioConPrimerHueco(Especialidad e, LocalDate fecha, int duracion)
+            throws ArgumentoException {
+        if (e == null || fecha == null) {
+            throw new ArgumentoException("La especialidad y la fecha no pueden ser nulas");
+        }
+        if (duracion <= 0) {
+            throw new ArgumentoException("La duración debe ser mayor que 0 minutos");
+        }
+        if (!abre(fecha)) {
+            return null;
+        }
+        Veterinario mejor = null;
+        LocalTime mejorHora = null;
+        for (Veterinario v : veterinarios) {
+            if (v.puedeAtender(e)) {
+                LocalTime hora = v.getAgenda().primerHueco(fecha, duracion);
+                if (hora != null && (mejorHora == null || hora.isBefore(mejorHora))) {
+                    mejor = v;
+                    mejorHora = hora;
+                }
+            }
+        }
+        return mejor;
+    }
+
 }
