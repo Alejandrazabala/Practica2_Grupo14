@@ -3,6 +3,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 
 /**
  * Clínica veterinaria. Guarda los veterinarios (cada uno con su agenda), las
@@ -299,4 +300,76 @@ public class Clinica {
         return mejor;
     }
 
+    // ------------------------------------------------------------------
+    // Listados
+    // ------------------------------------------------------------------
+
+    /**
+     * Lista nueva con las citas pendientes de todos los veterinarios entre dos
+     * fechas (ambas incluidas), ordenadas por fecha y hora.
+     */
+    public ArrayList<CitaVeterinaria> citasEntre(LocalDate desde, LocalDate hasta)
+            throws ArgumentoException {
+        comprobarPeriodo(desde, hasta);
+        ArrayList<CitaVeterinaria> resultado = new ArrayList<>();
+        for (Veterinario v : veterinarios) {
+            for (Cita c : v.getAgenda().getCitasEntre(desde, hasta)) {
+                if (c instanceof CitaVeterinaria) {
+                    resultado.add((CitaVeterinaria) c);
+                }
+            }
+        }
+        ordenar(resultado);
+        return resultado;
+    }
+
+    /**
+     * Lista nueva con las citas pendientes de una mascota en todos los
+     * veterinarios, ordenadas por fecha y hora.
+     */
+    public ArrayList<CitaVeterinaria> citasDe(String idMascota) throws ArgumentoException {
+        if (idMascota == null) {
+            throw new ArgumentoException("El identificador de la mascota no puede ser nulo");
+        }
+        ArrayList<CitaVeterinaria> resultado = new ArrayList<>();
+        for (Veterinario v : veterinarios) {
+            Agenda agenda = v.getAgenda();
+            for (int i = 0; i < agenda.getNumCitas(); i++) {
+                Cita c = agenda.getCitaEn(i);
+                if (c instanceof CitaVeterinaria && c.getCliente().equalsIgnoreCase(idMascota.trim())) {
+                    resultado.add((CitaVeterinaria) c);
+                }
+            }
+        }
+        ordenar(resultado);
+        return resultado;
+    }
+
+    /** Citas del historial con fecha entre las dos indicadas, ambas incluidas. */
+    public ArrayList<CitaVeterinaria> historialEntre(LocalDate desde, LocalDate hasta)
+            throws ArgumentoException {
+        comprobarPeriodo(desde, hasta);
+        ArrayList<CitaVeterinaria> resultado = new ArrayList<>();
+        for (CitaVeterinaria c : historial) {
+            if (!c.getFecha().isBefore(desde) && !c.getFecha().isAfter(hasta)) {
+                resultado.add(c);
+            }
+        }
+        return resultado;
+    }
+
+    private static void comprobarPeriodo(LocalDate desde, LocalDate hasta)
+            throws ArgumentoException {
+        if (desde == null || hasta == null) {
+            throw new ArgumentoException("Las fechas no pueden ser nulas");
+        }
+        if (desde.isAfter(hasta)) {
+            throw new ArgumentoException("La fecha inicial no puede ser posterior a la final");
+        }
+    }
+
+    private static void ordenar(ArrayList<CitaVeterinaria> citas) {
+        citas.sort(Comparator.comparing(CitaVeterinaria::getFecha)
+                .thenComparing(CitaVeterinaria::getInicio));
+    }
 }
