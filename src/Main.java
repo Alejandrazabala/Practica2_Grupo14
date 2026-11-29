@@ -42,6 +42,9 @@ void main() {
                 case 3 -> altaMascota();
                 case 4 -> verAgenda();
                 case 5 -> pedirCita();
+                case 6 -> cancelarCita();
+                case 7 -> atenderCita();
+                case 8 -> marcarNoPresentada();
                 case 0 -> salir = guardarYSalir();
                 default -> IO.println("Opción no válida. Escriba un número del menú.");
             }
@@ -61,6 +64,9 @@ void mostrarMenu() {
     IO.println(" 3. Dar de alta una mascota");
     IO.println(" 4. Ver la agenda de un veterinario");
     IO.println(" 5. Pedir cita");
+    IO.println(" 6. Cancelar una cita");
+    IO.println(" 7. Atender una cita");
+    IO.println(" 8. Marcar como no presentada");
     IO.println(" 0. Guardar y salir");
 }
 
@@ -386,4 +392,34 @@ void pedirCita() throws ClinicaException, ArgumentoException {
     clinica.programar(cita, ahora());
     IO.println("Cita programada el " + fecha.format(SALIDA_FECHA) + ": " + resumenCita(cita));
     IO.println("Precio: " + Clinica.euros(cita.precio()));
+}
+
+// ----------------------------------------------------------------------
+// Opciones 6, 7 y 8: cancelar, atender y marcar como no presentada
+// ----------------------------------------------------------------------
+
+void cancelarCita() throws ClinicaException, ArgumentoException {
+    String codigo = leerTextoNoVacio("Código del veterinario: ");
+    String idMascota = leerTextoNoVacio("Identificador de la mascota: ");
+    LocalDate fecha = leerFecha("Fecha de la cita (dd/mm/aaaa): ");
+    CitaVeterinaria cita = clinica.cancelar(codigo, idMascota, fecha, ahora());
+    IO.println("Cita cancelada: " + resumenCita(cita));
+}
+
+void atenderCita() throws ClinicaException, ArgumentoException {
+    String codigo = leerTextoNoVacio("Código del veterinario: ");
+    String idMascota = leerTextoNoVacio("Identificador de la mascota: ");
+    LocalDate fecha = leerFecha("Fecha de la cita (dd/mm/aaaa): ");
+    String notas = leerTexto("Notas (pueden estar vacías): ");
+    CitaVeterinaria cita = clinica.atender(codigo, idMascota, fecha, notas, ahora());
+    IO.println("Cita atendida: " + resumenCita(cita));
+    IO.println("Importe: " + Clinica.euros(cita.ingreso()));
+}
+
+void marcarNoPresentada() throws ClinicaException, ArgumentoException {
+    String codigo = leerTextoNoVacio("Código del veterinario: ");
+    String idMascota = leerTextoNoVacio("Identificador de la mascota: ");
+    LocalDate fecha = leerFecha("Fecha de la cita (dd/mm/aaaa): ");
+    CitaVeterinaria cita = clinica.noPresentado(codigo, idMascota, fecha, ahora());
+    IO.println("Cita marcada como no presentada (no se cobra): " + resumenCita(cita));
 }
