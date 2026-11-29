@@ -41,6 +41,7 @@ void main() {
                 case 2 -> verMascotas();
                 case 3 -> altaMascota();
                 case 4 -> verAgenda();
+                case 5 -> pedirCita();
                 case 0 -> salir = guardarYSalir();
                 default -> IO.println("Opción no válida. Escriba un número del menú.");
             }
@@ -59,6 +60,7 @@ void mostrarMenu() {
     IO.println(" 2. Ver mascotas");
     IO.println(" 3. Dar de alta una mascota");
     IO.println(" 4. Ver la agenda de un veterinario");
+    IO.println(" 5. Pedir cita");
     IO.println(" 0. Guardar y salir");
 }
 
@@ -360,4 +362,28 @@ void verAgenda() throws ClinicaException, ArgumentoException {
         IO.println("  " + resumenCita(c));
     }
     IO.println("  Tiempo libre: " + tiempo(veterinario.getAgenda().getTiempoLibre(fecha)));
+}
+
+// ----------------------------------------------------------------------
+// Opción 5: pedir cita
+// ----------------------------------------------------------------------
+
+void pedirCita() throws ClinicaException, ArgumentoException {
+    int tipo = elegirIndice("Tipo de cita:", new String[] {"Consulta", "Cirugía"});
+    Veterinario veterinario = pedirVeterinario();
+    Mascota mascota = pedirMascota();
+    LocalDate fecha = leerFecha("Fecha (dd/mm/aaaa): ");
+    LocalTime hora = leerHora("Hora de inicio (hh:mm): ");
+    CitaVeterinaria cita;
+    if (tipo == 0) {
+        String motivo = leerTextoNoVacio("Motivo de la consulta: ");
+        cita = new Consulta(mascota, veterinario, fecha, hora, motivo);
+    } else {
+        int duracion = leerEnteroPositivo("Duración en minutos (de 30 a 240, de 30 en 30): ");
+        String intervencion = leerTextoNoVacio("Intervención: ");
+        cita = new Cirugia(mascota, veterinario, fecha, hora, duracion, intervencion);
+    }
+    clinica.programar(cita, ahora());
+    IO.println("Cita programada el " + fecha.format(SALIDA_FECHA) + ": " + resumenCita(cita));
+    IO.println("Precio: " + Clinica.euros(cita.precio()));
 }
