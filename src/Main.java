@@ -45,6 +45,9 @@ void main() {
                 case 6 -> cancelarCita();
                 case 7 -> atenderCita();
                 case 8 -> marcarNoPresentada();
+                case 9 -> buscarPrimerHueco();
+                case 10 -> verHistorial();
+                case 11 -> informeActividad();
                 case 0 -> salir = guardarYSalir();
                 default -> IO.println("Opción no válida. Escriba un número del menú.");
             }
@@ -67,6 +70,9 @@ void mostrarMenu() {
     IO.println(" 6. Cancelar una cita");
     IO.println(" 7. Atender una cita");
     IO.println(" 8. Marcar como no presentada");
+    IO.println(" 9. Buscar el primer hueco");
+    IO.println("10. Ver el historial clínico");
+    IO.println("11. Informe de actividad");
     IO.println(" 0. Guardar y salir");
 }
 
@@ -422,4 +428,66 @@ void marcarNoPresentada() throws ClinicaException, ArgumentoException {
     LocalDate fecha = leerFecha("Fecha de la cita (dd/mm/aaaa): ");
     CitaVeterinaria cita = clinica.noPresentado(codigo, idMascota, fecha, ahora());
     IO.println("Cita marcada como no presentada (no se cobra): " + resumenCita(cita));
+}
+
+// ----------------------------------------------------------------------
+// Opción 9: buscar el primer hueco
+// ----------------------------------------------------------------------
+
+void buscarPrimerHueco() throws ArgumentoException {
+    Especialidad especialidad =
+            Especialidad.values()[elegirIndice("Especialidad:", nombresEspecialidades())];
+    LocalDate fecha = leerFecha("Fecha (dd/mm/aaaa): ");
+    int duracion = leerEnteroPositivo("Duración en minutos: ");
+    Veterinario veterinario = clinica.veterinarioConPrimerHueco(especialidad, fecha, duracion);
+    if (veterinario == null) {
+        IO.println("No hay ningún hueco de " + duracion + " minutos ese día.");
+        return;
+    }
+    LocalTime hora = veterinario.getAgenda().primerHueco(fecha, duracion);
+    IO.println("Primer hueco: " + veterinario.getNombre() + " (" + veterinario.getCodigo()
+            + ") a las " + hora);
+}
+
+// ----------------------------------------------------------------------
+// Opción 10: ver el historial clínico de una mascota
+// ----------------------------------------------------------------------
+
+String nombreResultado(Resultado r) {
+    if (r == Resultado.ATENDIDA) {
+        return "Atendida";
+    }
+    if (r == Resultado.NO_PRESENTADO) {
+        return "No presentado";
+    }
+    return "Cancelada";
+}
+
+void verHistorial() throws ClinicaException, ArgumentoException {
+    Mascota mascota = pedirMascota();
+    IO.println("Historial clínico de " + mascota.getNombre() + " (" + mascota.getId() + "):");
+    boolean hayCitas = false;
+    for (CitaVeterinaria c : clinica.getHistorial()) {
+        if (c.getMascota().getId().equals(mascota.getId())) {
+            hayCitas = true;
+            IO.println("  " + c.getFecha().format(SALIDA_FECHA) + " " + resumenCita(c));
+            IO.println("      " + nombreResultado(c.getResultado()) + " - "
+                    + Clinica.euros(c.ingreso()) + " - Notas: " + c.getNotas());
+        }
+    }
+    if (!hayCitas) {
+        IO.println("  Todavía no tiene citas en el historial.");
+    }
+}
+
+// ----------------------------------------------------------------------
+// Opción 11: informe de actividad
+// ----------------------------------------------------------------------
+
+void informeActividad() throws Exception {
+    LocalDate desde = leerFecha("Desde (dd/mm/aaaa): ");
+    LocalDate hasta = leerFecha("Hasta (dd/mm/aaaa): ");
+    Path fichero = DIRECTORIO.resolve("informe_" + desde + "_" + hasta + ".txt");
+    GestorFicheros.escribirInforme(clinica, desde, hasta, fichero);
+    IO.println("Informe generado en " + fichero);
 }
